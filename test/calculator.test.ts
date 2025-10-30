@@ -6,4 +6,9 @@ describe("Calculator Tests", () => {
       const result = addition(2, 3);
       assert.equal(result, 5);
    });
+
+   it("should return 5 when 2 is added to 3 not equal", () => {
+      const result = addition(2, 3);
+      assert.notEqual(result, 6);
+   });
 });

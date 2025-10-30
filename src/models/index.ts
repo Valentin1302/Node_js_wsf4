@@ -1,11 +1,14 @@
 import path from 'node:path';
 import { Sequelize } from 'sequelize';
 import { User } from './user';
+import { cacategory } from './cacategory';
+
 
 export interface Database {
   sequelize: Sequelize;
   models: {
     User: typeof User;
+    cacategory: typeof cacategory;
   };
 }
 
@@ -16,9 +19,14 @@ export type DbOptions = {
 };
 
 export function createDatabase(opts: DbOptions = {}): Database {
+  let database = '../../data-development.sqlite'
+  if (process.env.NODE_ENV === 'prod') {
+    database = '../../data-development.sqlite'
+  }
+
   const storage = opts.inMemory
     ? ':memory:'
-    : opts.storage ?? path.resolve(__dirname, '../../data.sqlite');
+    : opts.storage ?? path.resolve(__dirname, database);
 
   const sequelize = new Sequelize({
     dialect: 'sqlite',
@@ -28,6 +36,7 @@ export function createDatabase(opts: DbOptions = {}): Database {
 
   // Init models
   User.initModel(sequelize);
+  
 
   return {
     sequelize,

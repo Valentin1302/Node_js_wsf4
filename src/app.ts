@@ -1,14 +1,17 @@
 
 
 import express, { Application, Request, Response } from 'express';
-import { createDatabase } from './models';
+import models from './models';
 
 export const app: Application = express();
 const PORT: number = 3005;
 
+// Parse JSON bodies
+app.use(express.json());
+
 // Initialize SQLite + Sequelize and sync models
 const inTest = process.env.NODE_ENV === 'test';
-const { sequelize } = createDatabase({ inMemory: inTest });
+const { sequelize } = models;
 sequelize.sync().then(() => {
   console.log('Database synchronized');
 }).catch((err) => {
@@ -17,6 +20,12 @@ sequelize.sync().then(() => {
 
 app.get('/', (_: Request, res: Response) => {
   res.send('Hello, TypeScript + Express!');
+});
+
+app.post('/animals', async (req: Request, res: Response) => {
+  console.info('Received animal creation request:', req.body);
+  const created = await models.Animal.create(req.body);
+  res.status(201).json({ created });
 });
 
 // Only start server when not under test
